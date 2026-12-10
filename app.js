@@ -91,7 +91,7 @@ function render() {
   if (!failed && feedAge > STALE_SEC) showMsg("warn", `配信データが${Math.round(feedAge / 60)}分以上更新されていません。`);
 
   const near = mine.filter(v => v.P.toTarget && v.rem != null)
-    .sort((a, b) => (a.old - b.old) || (a.rem - b.rem));
+    .sort((a, b) => a.rem - b.rem);   // 古い情報も含めて王子駅前に近い順
   const nostop = mine.filter(v => v.P.toTarget && v.noStop);
   const stale = failed || feedAge > STALE_SEC;
 
