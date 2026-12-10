@@ -1,0 +1,37 @@
+# GTFS-JPから data/o49.json を生成し、そのままGitHub Pagesへ公開する
+name: Build data and deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *"   # 毎日 3:00 JST（ダイヤ改正に追従）
+  workflow_dispatch:        # Actions画面から手動実行
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/build_data.py   # 失敗したらデプロイせず、前回の公開版が残る
+      - uses: actions/upload-artifact@v4   # 生成したJSONを確認用にダウンロードできるようにする
+        with:
+          name: o49-json
+          path: data/o49.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
