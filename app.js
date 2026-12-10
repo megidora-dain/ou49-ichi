@@ -143,7 +143,7 @@ function drawVehicles(vs, stale) {
   vs.filter(v => v.lat != null).forEach(v => {
     const arrow = v.bearing != null ? `<i style="transform:rotate(${v.bearing}deg)">↑</i> ` : "";
     const cls = `bus ${v.P.toTarget ? "" : "rev"} ${v.old || stale ? "old" : ""}`;
-    L.marker([v.lat, v.lon], { icon: L.divIcon({ className: "", html: `<div class="${cls}">${arrow}🚌 ${esc(v.label ?? "?")}</div>`, iconAnchor: [30, 12] }) })
+    L.marker([v.lat, v.lon], { icon: L.divIcon({ className: "", html: `<div class="${cls}">${arrow}🚌 ${esc(v.label ?? "?")}</div>`, iconSize: null }) })
       .bindPopup(`${esc(v.label ?? "")}<br>${esc(v.P.headsign)}行<br>${v.nextName ? "次は " + esc(v.nextName) : ""}`)
       .addTo(vLayer);
   });
