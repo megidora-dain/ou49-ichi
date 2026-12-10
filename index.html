@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>王49 接近バス</title>
+<meta name="theme-color" content="#0a6b44">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f6f8f4;--ink:#13261d;--sub:#5b6b62;--line:#d5ddd6;--green:#0a6b44;--warn:#b07800;--err:#b3261e;--card:#fff;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a15;--ink:#e6efe9;--sub:#9db0a5;--line:#2a3a31;--green:#3fbf86;--warn:#e0a92a;--err:#ff7a6e;--card:#16241d}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:var(--green);color:#fff;padding:10px 14px}
+header h1{margin:0;font-size:20px;font-weight:800}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+select,button{font:inherit;min-height:44px;border-radius:10px;border:0;padding:0 12px}
+select{flex:1;min-width:0}
+button{background:#fff;color:#0a6b44;font-weight:700}
+.tabs{display:flex}
+.tabs button{flex:1;border-radius:0;background:var(--card);color:var(--sub);border-bottom:3px solid var(--line)}
+.tabs button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+#status{padding:6px 14px;font-size:14px;color:var(--sub)}
+.msg{padding:8px 14px;font-weight:700}
+.msg.err{background:var(--err);color:#fff}.msg.warn{background:var(--warn);color:#fff}
+main{flex:1;min-height:0;position:relative}
+#list{height:100%;overflow:auto;padding:0 10px 10px}
+#map{position:absolute;inset:0}
+.row{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;background:var(--card);border-left:6px solid var(--green);margin:8px 0;padding:10px 12px;border-radius:4px}
+.row .n{grid-row:span 3;text-align:center;min-width:64px}
+.row .n b{display:block;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.row .n small{font-size:12px;color:var(--sub)}
+.row .lb{font-size:22px;font-weight:800;letter-spacing:.04em}
+.row .d{font-size:14px;color:var(--sub)}
+.row.old{border-color:var(--warn);opacity:.6}
+.row.nostop{border-color:var(--line)}
+.empty{padding:24px 6px;color:var(--sub)}
+details{font-size:13px;color:var(--sub);margin:10px 4px}
+footer{font-size:11px;color:var(--sub);padding:4px 14px}
+footer a{color:inherit}
+.bus{background:var(--green);color:#fff;font-weight:800;font-size:13px;padding:2px 6px;border-radius:6px;white-space:nowrap;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.bus.rev{background:#77837c}.bus.old{background:var(--warn)}
+.bus i{display:inline-block;font-style:normal}
+label.auto{color:#fff;display:flex;gap:6px;align-items:center;min-height:44px}
+label.auto input{width:22px;height:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>王49 王子駅前行き 接近バス</h1>
+  <div class="bar">
+    <select id="stop" aria-label="待つ停留所"></select>
+    <button id="reload">更新</button>
+    <label class="auto"><input type="checkbox" id="auto" checked>30秒</label>
+  </div>
+</header>
+<nav class="tabs">
+  <button id="tList" aria-pressed="true">一覧</button>
+  <button id="tMap" aria-pressed="false">地図</button>
+</nav>
+<div id="msg" class="msg" hidden></div>
+<div id="status">読み込み中…</div>
+<main>
+  <section id="list"></section>
+  <div id="map" hidden></div>
+</main>
+<footer>
+  出典：東京都交通局・<a href="https://www.odpt.org/">公共交通オープンデータセンター</a>（GTFS-JP / GTFS-RT）、地図：<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>。本アプリの情報の正確性は保証されません。
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
